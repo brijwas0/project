@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delta L Clinic</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+    }
+
+    header {
+      background: #0ea5e9;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav {
+      background: #0284c7;
+      padding: 10px;
+      text-align: center;
+    }
+
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .hero {
+      height: 60vh;
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                  url('https://images.unsplash.com/photo-1588776814546-1ffcf47267a5');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 40px;
+    }
+
+    .section {
+      padding: 40px;
+      text-align: center;
+    }
+
+    .services {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      width: 250px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    footer {
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Delta L Clinic</h1>
+  <p>Your Health, Our Priority</p>
+</header>
+
+<nav>
+  <a href="#">Home</a>
+  <a href="#">Services</a>
+  <a href="#">About</a>
+  <a href="#">Contact</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <h1>Professional Healthcare Services</h1>
+    <p>Book your appointment easily with our AI assistant</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Our Services</h2>
+  <div class="services">
+    <div class="card">
+      <h3>Skin Treatment</h3>
+      <p>Advanced skin care solutions</p>
+    </div>
+    <div class="card">
+      <h3>Dental Care</h3>
+      <p>Complete dental services</p>
+    </div>
+    <div class="card">
+      <h3>General Checkup</h3>
+      <p>Routine health checkups</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>About Us</h2>
+  <p>Delta L Clinic provides high-quality medical services with experienced professionals and modern facilities.</p>
+</section>
+
+<section class="section">
+  <h2>Contact Us</h2>
+  <p>📍 Your Clinic Address</p>
+  <p>📞 +91 9876543210</p>
+</section>
+
+<footer>
+  <p>© 2026 Delta L Clinic. All rights reserved.</p>
+</footer>
+
+<!-- 🔥 VAPI ASSISTANT INTEGRATION -->
+<script
+  src="https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js"
+  defer
+  async
+></script>
+
+<script>
+  window.addEventListener('load', () => {
+    window.vapiSDK.run({
+      apiKey: '9e62e1bb-aff0-494b-971b-57f04523d134',
+      assistant: '3c6eee57-90d5-4b54-8eaf-205eff662324',
+      config: {
+        position: 'bottom-right',
+        // Optional:
+        // theme: { primary: '#0ea5e9', secondary: '#ffffff' }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

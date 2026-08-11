@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>⚡ QuickShare — Instant P2P Transfer</title>
+  <meta name="description" content="Share text and files instantly between phone and computer — no login, no storage, peer-to-peer." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════ HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="home-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+    </div>
+
+    <div class="home-inner">
+      <header class="brand">
+        <div class="brand-logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">QuickShare</span>
+        </div>
+        <p class="brand-tagline">Instant peer-to-peer sharing — no login, no storage</p>
+      </header>
+
+      <div class="mode-cards">
+        <button class="mode-card" id="btn-receive">
+          <div class="mode-card-icon receive-icon">📥</div>
+          <div class="mode-card-body">
+            <span class="mode-card-title">Receive</span>
+            <span class="mode-card-desc">Get a QR code to accept files &amp; text</span>
+          </div>
+          <span class="mode-card-arrow">→</span>
+        </button>
+
+        <button class="mode-card" id="btn-send">
+          <div class="mode-card-icon send-icon">📤</div>
+          <div class="mode-card-body">
+            <span class="mode-card-title">Send</span>
+            <span class="mode-card-desc">Scan QR or enter Room ID to share</span>
+          </div>
+          <span class="mode-card-arrow">→</span>
+        </button>
+      </div>
+
+      <p class="home-privacy">🔒 No login &nbsp;·&nbsp; No storage &nbsp;·&nbsp; Pure peer-to-peer</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ RECEIVE SCREEN -->
+  <div id="screen-receive" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" id="back-from-receive">
+        <span class="back-arrow">←</span> Back
+      </button>
+      <span class="screen-label">📥 Receive Mode</span>
+    </div>
+
+    <!-- WAITING: show QR + room ID -->
+    <div id="recv-waiting" class="recv-section">
+      <p class="section-hint">Share this QR or Room ID with the sender</p>
+
+      <div class="qr-frame" id="qr-container"></div>
+
+      <div class="room-id-block">
+        <span class="room-id-label">Room ID</span>
+        <span class="room-id-value" id="room-id-display">—</span>
+        <button class="icon-btn" id="copy-room-id" title="Copy Room ID">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+
+      <div class="waiting-badge">
+        <span class="waiting-dot"></span>
+        Waiting for sender…
+      </div>
+    </div>
+
+    <!-- CONNECTING animation -->
+    <div id="recv-connecting" class="conn-overlay hidden">
+      <div class="pulse-rings">
+        <div class="pulse-ring r1"></div>
+        <div class="pulse-ring r2"></div>
+        <div class="pulse-ring r3"></div>
+        <div class="pulse-center">🔗</div>
+      </div>
+      <p class="conn-label">Establishing connection…</p>
+    </div>
+
+    <!-- CONNECTED banner -->
+    <div id="recv-connected-banner" class="success-banner hidden">
+      <span class="success-check">✅</span>
+      <span>Connected!</span>
+    </div>
+
+    <!-- DATA PANEL: received content -->
+    <div id="recv-data" class="data-panel hidden">
+      <div class="panel-header">
+        <span class="panel-title">📨 Received</span>
+        <div class="recv-transfer-indicator hidden" id="recv-transfer-indicator">
+          <span class="spinner"></span> Receiving…
+        </div>
+      </div>
+
+      <!-- Received text -->
+      <div id="recv-text-wrap" class="recv-block hidden">
+        <label class="block-label">Text</label>
+        <pre id="recv-text" class="recv-text-box"></pre>
+        <button class="action-btn" id="copy-recv-text">⧉ Copy</button>
+      </div>
+
+      <!-- Received file -->
+      <div id="recv-file-wrap" class="recv-block hidden">
+        <label class="block-label">File</label>
+        <div class="file-card">
+          <div class="file-card-icon">📄</div>
+          <div class="file-card-info">
+            <span id="recv-file-name" class="file-card-name">—</span>
+            <span id="recv-file-size" class="file-card-size">—</span>
+          </div>
+          <a id="download-link" class="dl-btn">⬇ Download</a>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div id="recv-progress" class="progress-wrap hidden">
+        <div class="progress-track"><div id="recv-progress-fill" class="progress-fill"></div></div>
+        <span id="recv-progress-label" class="progress-label">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ SEND SCREEN -->
+  <div id="screen-send" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" id="back-from-send">
+        <span class="back-arrow">←</span> Back
+      </button>
+      <span class="screen-label">📤 Send Mode</span>
+    </div>
+
+    <!-- STEP 1: Connect -->
+    <div id="send-connect" class="send-section">
+      <p class="section-hint">Connect to the receiver first</p>
+
+      <button class="primary-btn scan-btn" id="btn-open-scanner">
+        <span class="btn-icon">📷</span> Scan QR Code
+      </button>
+
+      <div class="or-divider"><span>or</span></div>
+
+      <div class="manual-connect-row">
+        <input
+          id="manual-room-id"
+          class="room-input"
+          type="text"
+          maxlength="8"
+          placeholder="Enter Room ID"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <button class="primary-btn" id="btn-manual-connect">Connect</button>
+      </div>
+
+      <!-- QR reader box (hidden until needed) -->
+      <div id="send-scanner-wrap" class="scanner-wrap hidden">
+        <div id="qr-reader"></div>
+        <button class="secondary-btn" id="btn-cancel-scan">✕ Cancel Scan</button>
+      </div>
+    </div>
+
+    <!-- CONNECTING animation -->
+    <div id="send-connecting" class="conn-overlay hidden">
+      <div class="pulse-rings">
+        <div class="pulse-ring r1"></div>
+        <div class="pulse-ring r2"></div>
+        <div class="pulse-ring r3"></div>
+        <div class="pulse-center">🔗</div>
+      </div>
+      <p class="conn-label">Connecting to receiver…</p>
+    </div>
+
+    <!-- CONNECTED banner -->
+    <div id="send-connected-banner" class="success-banner hidden">
+      <span class="success-check">✅</span>
+      <span>Connected!</span>
+    </div>
+
+    <!-- STEP 2: Send panel -->
+    <div id="send-panel" class="data-panel hidden">
+      <div class="panel-header">
+        <span class="panel-title">⚡ Send</span>
+        <div id="send-status" class="status-badge hidden"></div>
+      </div>
+
+      <!-- Text -->
+      <div class="send-block">
+        <label class="block-label" for="send-text-input">Text / Code</label>
+        <textarea
+          id="send-text-input"
+          class="text-area"
+          placeholder="Paste text, a URL, code snippet…"
+          rows="4"
+        ></textarea>
+        <button class="primary-btn full-btn" id="btn-send-text">Send Text</button>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- File -->
+      <div class="send-block">
+        <label class="block-label">File</label>
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" class="file-input-hidden" />
+          <div class="drop-zone-content" id="drop-zone-content">
+            <span class="drop-icon">📁</span>
+            <span class="drop-text">Click or drag a file here</span>
+          </div>
+        </div>
+        <button class="primary-btn full-btn" id="btn-send-file">Send File</button>
+      </div>
+
+      <!-- Send progress -->
+      <div id="send-progress" class="progress-wrap hidden">
+        <div class="progress-track"><div id="send-progress-fill" class="progress-fill"></div></div>
+        <span id="send-progress-label" class="progress-label">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Disconnect overlay — shown on top of any screen when connection drops -->
+  <div id="disconnect-overlay" class="disconnect-overlay hidden">
+    <div class="disconnect-card">
+      <div class="disconnect-icon">🔌</div>
+      <h2 class="disconnect-title">Connection Lost</h2>
+      <p class="disconnect-msg" id="disconnect-msg">The connection was interrupted.</p>
+      <button class="primary-btn full-btn" id="btn-disconnect-back">← Go Back &amp; Reconnect</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
